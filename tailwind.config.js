@@ -7,15 +7,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        'cyber': {
-          cyan: '#00d4ff',
-          blue: '#0a1628',
-          dark: '#050a10',
+        gray: {
+          50: '#f9fafb',
+          100: '#f3f4f6',
+          200: '#e5e7eb',
+          300: '#d1d5db',
+          400: '#9ca3af',
+          500: '#6b7280',
+          600: '#4b5563',
+          700: '#374151',
+          800: '#1f2937',
+          900: '#111827',
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      screens: {
+        'xs': '375px',
+      },
+      spacing: {
+        'safe-bottom': 'env(safe-area-inset-bottom)',
       },
     },
   },

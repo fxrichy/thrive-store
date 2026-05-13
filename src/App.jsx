@@ -1,24 +1,39 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Header from './components/Header'
-import Hero from './components/Hero'
+import HomePage from './components/HomePage'
 import ProductGrid from './components/ProductGrid'
 import ProductDetail from './components/ProductDetail'
 import Cart from './components/Cart'
 import Footer from './components/Footer'
+import SearchOverlay from './components/SearchOverlay'
+import ImageSearch from './components/ImageSearch'
 import CookieConsent from './components/CookieConsent'
-import { products } from './data/products'
 
 function App() {
   const [cart, setCart] = useState([])
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [isImageSearchOpen, setIsImageSearchOpen] = useState(false)
+  const [searchHistory, setSearchHistory] = useState(() => {
+    const saved = localStorage.getItem('shopthiva_search_history')
+    return saved ? JSON.parse(saved) : []
+  })
+
+  const saveSearchHistory = useCallback((history) => {
+    setSearchHistory(history)
+    localStorage.setItem('shopthiva_search_history', JSON.stringify(history))
+  }, [])
 
   const addToCart = (product, size, color) => {
     const cartItem = {
       id: `${product.id}-${size}-${color}`,
       productId: product.id,
       name: product.name,
-      price: product.price,
+      price: product.discount 
+        ? (product.price * (100 - product.discount)) / 100 
+        : product.price,
+      originalPrice: product.price,
       size,
       color,
       image: product.image,
@@ -60,12 +75,28 @@ function App() {
 
   return (
     <Router>
-      <div className="min-h-screen bg-black">
-        <div className="grain-overlay"></div>
-        
+      <div className="min-h-screen bg-white text-gray-900">
         <Header 
           cartCount={cartCount} 
-          onCartClick={() => setIsCartOpen(true)} 
+          onCartClick={() => setIsCartOpen(true)}
+          onSearchOpen={() => setIsSearchOpen(true)}
+          isSearchOpen={isSearchOpen}
+          onSearchClose={() => setIsSearchOpen(false)}
+          searchHistory={searchHistory}
+          onClearHistory={() => saveSearchHistory([])}
+          onImageSearchOpen={() => setIsImageSearchOpen(true)}
+        />
+        
+        <SearchOverlay
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+          searchHistory={searchHistory}
+          onClearHistory={() => saveSearchHistory([])}
+        />
+
+        <ImageSearch
+          isOpen={isImageSearchOpen}
+          onClose={() => setIsImageSearchOpen(false)}
         />
         
         <Cart 
@@ -77,21 +108,18 @@ function App() {
           total={cartTotal}
         />
         
-        <Routes>
-          <Route path="/" element={
-            <>
-              <Hero />
-              <ProductGrid products={products} />
-            </>
-          } />
-          
-          <Route path="/product/:id" element={
-            <ProductDetail 
-              products={products} 
-              onAddToCart={addToCart} 
-            />
-          } />
-        </Routes>
+        <main className="pt-14">
+          <Routes>
+            <Route path="/" element={<HomePage onAddToCart={addToCart} />} />
+            <Route path="/shop" element={<ProductGrid />} />
+            <Route path="/category/:slug" element={<ProductGrid />} />
+            <Route path="/product/:id" element={
+              <ProductDetail 
+                onAddToCart={addToCart} 
+              />
+            } />
+          </Routes>
+        </main>
         
         <Footer />
         <CookieConsent />
